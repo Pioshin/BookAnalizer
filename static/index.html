@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookAnalizer</title>
+    <link rel="stylesheet" href="static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="glass-container">
+        <header>
+            <h1>BookAnalizer</h1>
+            <p>Estrai personaggi e ruoli dai tuoi manoscritti con l'IA locale.</p>
+        </header>
+
+        <main>
+            <section id="upload-zone" class="upload-zone">
+                <div class="drop-area" id="drop-area">
+                    <p>Trascina qui il tuo file (PDF o TXT) o clicca per selezionare</p>
+                    <input type="file" id="file-input" accept=".txt,.pdf" hidden>
+                </div>
+            </section>
+
+            <section id="results-area" class="results-area hidden">
+                <div class="controls">
+                    <h2>Personaggi Trovati</h2>
+                    <button id="refine-btn" class="btn-primary">✨ Refine with AI</button>
+                </div>
+                <div id="character-grid" class="character-grid">
+                    <!-- Characters will be injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="static/app.js"></script>
+</body>
+
+</html>
