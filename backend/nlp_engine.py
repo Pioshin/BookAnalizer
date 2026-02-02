@@ -19,25 +19,60 @@ class NLPEngine:
         """
         doc = self.nlp(text)
         characters = {}
+        
+        # Custom deny list for common false positives in manuscripts/scripts
+        deny_list = {
+            "capitolo", "parte", "trama", "indice", "introduzione", "conclusione", 
+            "appunti", "personaggi", "presenti", "scena", "titolo", "autore",
+            "hub", "bug", "software", "gamma", "raggi", "ghiaccio", "salsa",
+            "cacciavite", "macchie", "giorni", "incidenti", "tante", "gentili",
+            "potremmo", "scoperta", "specializzazione", "esseri", "superiori",
+            "ritrovamento", "tema", "po'", "deponi"
+        }
 
         # 1. basic NER extraction
         for ent in doc.ents:
             if ent.label_ == "PER":
                 name = ent.text.strip()
-                # Enhanced setup: Filter out obvious noise
-                # 1. Check length
-                if len(name) < 3 or len(name) > 50:
+                lower_name = name.lower()
+                
+                # --- STRICT FILTERS ---
+
+                # 1. Length Check
+                if len(name) < 3 or len(name) > 40:
                     continue
                 
-                # 2. Check if it's likely a common word (capitalized by mistake or start of sentence)
-                # If the entity is a single word and exists in the stop list or is a common verb/noun
-                lower_name = name.lower()
+                # 2. Deny List Check (substring match for safety)
+                if any(denied in lower_name.split() for denied in deny_list):
+                    continue
+
+                # 3. Stopword Check (Spacy's built-in)
                 if self.nlp.vocab[lower_name].is_stop:
                     continue
                 
-                # 3. Must contain at least one alpha character
-                if not any(c.isalpha() for c in name):
+                # 4. Content Check
+                if not any(c.isalpha() for c in name): # Must have letters
                     continue
+                if "\n" in name: # No newlines in names
+                    continue
+                    
+                # 5. Part-Of-Speech Verification (Crucial for "Macchie", "Potremmo")
+                # We require that at least ONE token in the entity is a Proper Noun (PROPN)
+                # AND that it doesn't contain Verbs or plain Nouns as the ONLY content.
+                has_propn = any(token.pos_ == "PROPN" for token in ent)
+                is_mostly_common = all(token.pos_ in ["NOUN", "VERB", "ADJ", "ADV", "DET"] for token in ent)
+                
+                # Exception: "Hector 'Noone" might have punctuation, that's fine.
+                # But "Macchie" (NOUN) should be skipped. "Potremmo" (VERB/AUX) should be skipped.
+                if not has_propn or is_mostly_common:
+                     continue
+                     
+                # 6. Capitalization Check (Heuristic)
+                # True names usually start with uppercase. Spacy catches capitalized words as entities too easily.
+                if not name[0].isupper():
+                    continue
+
+                # --- END FILTERS ---
 
                 if name not in characters:
                     characters[name] = {"count": 1, "context": []}
@@ -48,17 +83,10 @@ class NLPEngine:
                 if len(characters[name]["context"]) < 3:
                      characters[name]["context"].append(ent.sent.text.strip())
 
-        # 2. Simple Role Guessing (very naive, just looking at context)
-        # In a real local algo, we might use dependency parsing (e.g. "Simona è la scrittrice")
         results = []
         for name, data in characters.items():
             role = "Unknown"
-            # Naive heuristic: look for role-like words near key verbs in context
-            # unique context string
-            full_context = " ".join(data["context"])
-            
-            # This is where the "Refinement" AI will shine. 
-            # Local algo just outputs the name and maybe a placeholder based on frequency.
+            # Naive heuristic based on frequency
             if data["count"] > 10:
                 role = "Main Character?"
             elif data["count"] > 3:
@@ -66,7 +94,7 @@ class NLPEngine:
             else:
                 role = "Minor Character?"
 
-            results.append({"name": name, "role": role, "context": full_context})
+            results.append({"name": name, "role": role, "context": " ".join(data["context"])})
 
         return results
 
