@@ -22,12 +22,25 @@
                     <p>Trascina qui il tuo file (PDF o TXT) o clicca per selezionare</p>
                     <input type="file" id="file-input" accept=".txt,.pdf" hidden>
                 </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button id="start-import-btn" class="btn-secondary">📂 Oppure Importa JSON Precedente</button>
+                    <!-- Reuse the same input or logic, or create new one. Let's assume app.js uses 'import-btn' ID. I will rename this to import-btn and change the other one -->
+                </div>
             </section>
 
             <section id="results-area" class="results-area hidden">
+                <div class="header-controls" style="text-align: center; margin-bottom: 20px;">
+                    <h2 id="project-title" contenteditable="true"
+                        style="border-bottom: 1px dashed var(--glass-border); display: inline-block; padding: 0 10px;"
+                        title="Click to edit project title">Project Title</h2>
+                </div>
                 <div class="controls">
                     <h2>Personaggi Trovati</h2>
-                    <button id="refine-btn" class="btn-primary">✨ Refine with AI</button>
+                    <div class="actions">
+                        <button id="refine-btn" class="btn-primary">✨ Refine with AI</button>
+                        <button id="export-btn" class="btn-secondary">💾 Export JSON</button>
+                        <input type="file" id="import-input" accept=".json" hidden>
+                    </div>
                 </div>
                 <div id="character-grid" class="character-grid">
                     <!-- Characters will be injected here -->

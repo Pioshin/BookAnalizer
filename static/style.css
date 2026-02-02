@@ -65,7 +65,8 @@ p {
     transition: all 0.3s ease;
 }
 
-.drop-area:hover, .drop-area.dragover {
+.drop-area:hover,
+.drop-area.dragover {
     background: rgba(255, 255, 255, 0.05);
     border-color: var(--primary-color);
 }
@@ -114,4 +115,63 @@ p {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background: rgba(99, 102, 241, 0.1);
+}
+
+[contenteditable="true"] {
+    border-bottom: 1px dashed var(--glass-border);
+    cursor: text;
+}
+
+[contenteditable="true"]:focus {
+    outline: none;
+    border-bottom-color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.character-card {
+    position: relative;
+}
+
+.delete-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(255, 70, 70, 0.2);
+    color: #ffaaaa;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.delete-btn:hover {
+    background: rgba(255, 0, 0, 0.8);
+    color: white;
 }

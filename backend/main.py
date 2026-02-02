@@ -45,6 +45,9 @@ def extract_text_from_file(file_path: str, filename: str) -> str:
              # Try latin-1 fallback
             with open(file_path, "r", encoding="latin-1") as f:
                 text = f.read()
+    
+    # Clean BOM and common artifacts
+    text = text.replace('\ufeff', '')
     return text
 
 @app.get("/health")

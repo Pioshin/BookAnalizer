@@ -81,7 +81,9 @@ class NLPEngine:
 
                 # Save sentence context for role inference (limit to first 3 occurrences)
                 if len(characters[name]["context"]) < 3:
-                     characters[name]["context"].append(ent.sent.text.strip())
+                     # Clean and truncate context
+                     cleaned_sent = ent.sent.text.strip().replace('\n', ' ')
+                     characters[name]["context"].append(cleaned_sent[:200])
 
         results = []
         for name, data in characters.items():
